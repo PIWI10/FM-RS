@@ -1,10 +1,10 @@
 [package]
-name = "marches-rs"
-version = "0.2.0"
+name = "fm-rs"
+version = "0.3.0"
 edition = "2024"
 license = "MIT"
 description = "Native market dashboard for Linux (indices, stocks, crypto, commodities, news) with a CLI and status-bar output"
-repository = "https://github.com/PIWI10/marches-rs"
+repository = "https://github.com/PIWI10/FM-RS"
 readme = "README.md"
 keywords = ["finance", "stocks", "dashboard", "waybar", "gtk"]
 categories = ["command-line-utilities", "gui"]

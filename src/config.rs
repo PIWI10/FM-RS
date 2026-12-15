@@ -1,5 +1,6 @@
 //! Réglages (`config.json`) et liste suivie (`watchlist.json`), tous deux dans
-//! `~/.config/marches-rs/`. Les deux fichiers sont facultatifs.
+//! `~/.config/fm-rs/` (`~/.config/marches-rs/` avant la 0.3, repris tout seul).
+//! Les deux fichiers sont facultatifs.
 
 use std::path::{Path, PathBuf};
 
@@ -8,11 +9,30 @@ use serde::{Deserialize, Serialize};
 use crate::i18n::Lang;
 
 pub fn config_dir() -> PathBuf {
-    dirs::config_dir().unwrap_or_else(|| PathBuf::from(".")).join("marches-rs")
+    dirs::config_dir().unwrap_or_else(|| PathBuf::from(".")).join("fm-rs")
 }
 
 pub fn cache_dir() -> PathBuf {
-    dirs::cache_dir().unwrap_or_else(std::env::temp_dir).join("marches-rs")
+    dirs::cache_dir().unwrap_or_else(std::env::temp_dir).join("fm-rs")
+}
+
+/// Nom des dossiers avant la 0.3, quand le programme s'appelait marches-rs.
+const OLD_NAME: &str = "marches-rs";
+
+/// Reprend les dossiers de marches-rs (réglages, cache, données de la
+/// webview) s'ils existent et que ceux de fm-rs n'existent pas encore.
+pub fn migrate_legacy() {
+    for base in [dirs::config_dir(), dirs::cache_dir(), dirs::data_dir()].into_iter().flatten() {
+        migrate_in(&base);
+    }
+}
+
+/// Déplace `base/marches-rs` vers `base/fm-rs` ; renvoie vrai si c'est fait.
+fn migrate_in(base: &Path) -> bool {
+    let (old, new) = (base.join(OLD_NAME), base.join("fm-rs"));
+    // symlink_metadata : un lien ou un fichier de même nom n'est pas un ancien dossier
+    let is_old_dir = std::fs::symlink_metadata(&old).is_ok_and(|m| m.is_dir());
+    is_old_dir && !new.exists() && std::fs::rename(&old, &new).is_ok()
 }
 
 pub fn config_path() -> PathBuf {
@@ -231,7 +251,7 @@ mod tests {
     }
 
     fn tmp(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("marches-rs-test-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("fm-rs-test-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -341,6 +361,23 @@ mod tests {
         Config::set(&path, "lang", "auto".into()).unwrap();
         assert_eq!(Config::read(&path).lang, "auto");
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn dossiers_de_marches_rs_repris() {
+        let base = tmp("migration");
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(base.join("marches-rs")).unwrap();
+        std::fs::write(base.join("marches-rs/config.json"), "{\"lang\": \"fr\"}").unwrap();
+        assert!(migrate_in(&base));
+        assert!(!base.join("marches-rs").exists());
+        assert_eq!(std::fs::read_to_string(base.join("fm-rs/config.json")).unwrap(), "{\"lang\": \"fr\"}");
+        // déjà fait, ou les deux présents : on ne touche à rien
+        assert!(!migrate_in(&base));
+        std::fs::create_dir_all(base.join("marches-rs")).unwrap();
+        assert!(!migrate_in(&base));
+        assert!(base.join("marches-rs").is_dir() && base.join("fm-rs/config.json").is_file());
+        let _ = std::fs::remove_dir_all(base);
     }
 
     #[test]

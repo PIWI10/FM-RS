@@ -70,74 +70,74 @@ impl Args {
 
 pub fn help(lang: Lang) -> String {
     let body = lang.pick(
-        "marches-rs — tableau de bord des marchés
+        "fm-rs — tableau de bord des marchés
 
 UTILISATION
-  marches-rs                          ouvrir le dashboard (ou ramener sa fenêtre)
-  marches-rs quote [SYMBOLE…]         cotations dans le terminal (liste suivie par défaut)
-  marches-rs news                     derniers titres des flux d'actualités
+  fm-rs                          ouvrir le dashboard (ou ramener sa fenêtre)
+  fm-rs quote [SYMBOLE…]         cotations dans le terminal (liste suivie par défaut)
+  fm-rs news                     derniers titres des flux d'actualités
 
 LISTE SUIVIE
-  marches-rs list                     afficher la liste suivie
-  marches-rs add SYMBOLE… [--label NOM] [--group GROUPE]
+  fm-rs list                     afficher la liste suivie
+  fm-rs add SYMBOLE… [--label NOM] [--group GROUPE]
                                       ajouter (le symbole est vérifié avant)
-  marches-rs rm SYMBOLE…              retirer
-  marches-rs search TEXTE             chercher un symbole par nom
+  fm-rs rm SYMBOLE…              retirer
+  fm-rs search TEXTE             chercher un symbole par nom
 
 INTÉGRATIONS
-  marches-rs waybar [SYMBOLE…] [--rotate SECONDES]
+  fm-rs waybar [SYMBOLE…] [--rotate SECONDES]
                                       JSON pour un module « custom » de Waybar
-  marches-rs fetch [--force]          instantané JSON complet (cotations, courbes, actualités)
-  marches-rs chart SYMBOLE [PLAGE]    historique JSON ; PLAGE = 1D 5D 1M 6M 1Y 5Y
+  fm-rs fetch [--force]          instantané JSON complet (cotations, courbes, actualités)
+  fm-rs chart SYMBOLE [PLAGE]    historique JSON ; PLAGE = 1D 5D 1M 6M 1Y 5Y
 
 INSTALLATION
-  marches-rs desktop install          lanceur et icône dans ~/.local/share
-  marches-rs desktop uninstall        les retirer
-  marches-rs lang [auto|fr|en]        voir ou choisir la langue
-  marches-rs info                     fichiers et réglages utilisés
+  fm-rs desktop install          lanceur et icône dans ~/.local/share
+  fm-rs desktop uninstall        les retirer
+  fm-rs lang [auto|fr|en]        voir ou choisir la langue
+  fm-rs info                     fichiers et réglages utilisés
 
 OPTIONS
   --json        sortie JSON (quote, list, search, news)
   --force       ignorer le cache de 30 s
   --no-color    pas de couleurs (la variable NO_COLOR est aussi respectée)
   --no-check    add : ne pas vérifier le symbole (hors ligne)
-  --lang LANG   fr ou en pour cette commande (sinon MARCHES_LANG, config.json, puis LANG)
+  --lang LANG   fr ou en pour cette commande (sinon FM_RS_LANG, config.json, puis LANG)
   -h, --help    cette aide          -V, --version    la version
 
 Symboles CNBC : NVDA, .SPX, BTC.CM=, TTE-FR, @GC.1, EUR=, US10Y…
 ",
-        "marches-rs — market dashboard
+        "fm-rs — market dashboard
 
 USAGE
-  marches-rs                          open the dashboard (or raise its window)
-  marches-rs quote [SYMBOL…]          quotes in the terminal (watchlist by default)
-  marches-rs news                     latest headlines from the news feeds
+  fm-rs                          open the dashboard (or raise its window)
+  fm-rs quote [SYMBOL…]          quotes in the terminal (watchlist by default)
+  fm-rs news                     latest headlines from the news feeds
 
 WATCHLIST
-  marches-rs list                     show the watchlist
-  marches-rs add SYMBOL… [--label NAME] [--group GROUP]
+  fm-rs list                     show the watchlist
+  fm-rs add SYMBOL… [--label NAME] [--group GROUP]
                                       add (the symbol is checked first)
-  marches-rs rm SYMBOL…               remove
-  marches-rs search TEXT              find a symbol by name
+  fm-rs rm SYMBOL…               remove
+  fm-rs search TEXT              find a symbol by name
 
 INTEGRATIONS
-  marches-rs waybar [SYMBOL…] [--rotate SECONDS]
+  fm-rs waybar [SYMBOL…] [--rotate SECONDS]
                                       JSON for a Waybar custom module
-  marches-rs fetch [--force]          full JSON snapshot (quotes, sparklines, news)
-  marches-rs chart SYMBOL [RANGE]     JSON history; RANGE = 1D 5D 1M 6M 1Y 5Y
+  fm-rs fetch [--force]          full JSON snapshot (quotes, sparklines, news)
+  fm-rs chart SYMBOL [RANGE]     JSON history; RANGE = 1D 5D 1M 6M 1Y 5Y
 
 SETUP
-  marches-rs desktop install          launcher entry and icon in ~/.local/share
-  marches-rs desktop uninstall        remove them
-  marches-rs lang [auto|fr|en]        show or choose the language
-  marches-rs info                     files and settings in use
+  fm-rs desktop install          launcher entry and icon in ~/.local/share
+  fm-rs desktop uninstall        remove them
+  fm-rs lang [auto|fr|en]        show or choose the language
+  fm-rs info                     files and settings in use
 
 OPTIONS
   --json        JSON output (quote, list, search, news)
   --force       skip the 30 s cache
   --no-color    no colours (the NO_COLOR variable is honoured too)
   --no-check    add: do not check the symbol (offline)
-  --lang LANG   fr or en for this command (else MARCHES_LANG, config.json, then LANG)
+  --lang LANG   fr or en for this command (else FM_RS_LANG, config.json, then LANG)
   -h, --help    this help           -V, --version    the version
 
 CNBC symbols: NVDA, .SPX, BTC.CM=, TTE-FR, @GC.1, EUR=, US10Y…
@@ -147,7 +147,7 @@ CNBC symbols: NVDA, .SPX, BTC.CM=, TTE-FR, @GC.1, EUR=, US10Y…
 }
 
 /// Écrit sur la sortie standard. Un tube fermé par son lecteur
-/// (`marches-rs fetch | head -c 100`) termine la commande sans erreur.
+/// (`fm-rs fetch | head -c 100`) termine la commande sans erreur.
 fn emit(s: &str) {
     use std::io::Write;
     let mut out = std::io::stdout().lock();
@@ -167,12 +167,12 @@ fn print_json<T: serde::Serialize>(v: &T) {
 }
 
 fn fail(msg: impl std::fmt::Display) -> i32 {
-    eprintln!("marches-rs: {msg}");
+    eprintln!("fm-rs: {msg}");
     1
 }
 
 fn usage(lang: Lang, line: &str) -> i32 {
-    eprintln!("{} marches-rs {line}", lang.pick("utilisation :", "usage:"));
+    eprintln!("{} fm-rs {line}", lang.pick("utilisation :", "usage:"));
     2
 }
 
@@ -244,7 +244,7 @@ pub fn watch_add(
                     "{}{}{symbol} ({})",
                     lang.pick("symbole inconnu de CNBC", "symbol unknown to CNBC"),
                     lang.colon(),
-                    lang.pick("chercher avec « marches-rs search … »", "look it up with `marches-rs search …`"),
+                    lang.pick("chercher avec « fm-rs search … »", "look it up with `fm-rs search …`"),
                 ));
             }
             Err(e) => {
@@ -325,7 +325,7 @@ fn cmd_quote(args: &Args, ctx: &Ctx) -> i32 {
         }
     };
     for w in &warnings {
-        eprintln!("marches-rs: {w}");
+        eprintln!("fm-rs: {w}");
     }
     if args.flag("json") {
         print_json(&groups.iter().flat_map(|g| g.items.iter()).collect::<Vec<_>>());
@@ -348,10 +348,7 @@ fn cmd_list(args: &Args, ctx: &Ctx) -> i32 {
     } else {
         eprintln!(
             "\n{} {}",
-            ctx.lang.pick(
-                "Liste par défaut. « marches-rs add SYMBOLE » crée",
-                "Default list. `marches-rs add SYMBOL` creates"
-            ),
+            ctx.lang.pick("Liste par défaut. « fm-rs add SYMBOLE » crée", "Default list. `fm-rs add SYMBOL` creates"),
             tilde(&path)
         );
     }
@@ -450,7 +447,7 @@ fn cmd_waybar(args: &Args, ctx: &Ctx) -> i32 {
     };
     for s in args.pos.iter().filter(|s| !all.iter().any(|q| q.symbol.eq_ignore_ascii_case(s))) {
         eprintln!(
-            "marches-rs: {}{}{s}",
+            "fm-rs: {}{}{s}",
             ctx.lang.pick("pas dans la liste suivie", "not in the watchlist"),
             ctx.lang.colon()
         );
@@ -530,7 +527,7 @@ fn cmd_info(ctx: &Ctx) -> i32 {
         if p.exists() { "" } else { lang.pick(" (absent, valeurs par défaut)", " (missing, defaults used)") }
     };
     let (cfg, wl) = (config::config_path(), config::watchlist_path());
-    say!("marches-rs {VERSION}");
+    say!("fm-rs {VERSION}");
     say!(
         "{:<12}{} ({}{}{})",
         lang.pick("langue", "language"),
@@ -559,7 +556,7 @@ pub fn run(args: Result<Args, String>) -> Action {
         Err(bad) => {
             let lang = Ctx::load(None).lang;
             eprintln!(
-                "marches-rs: {}{}{bad}\n",
+                "fm-rs: {}{}{bad}\n",
                 lang.pick("option inconnue ou incomplète", "unknown or incomplete option"),
                 lang.colon()
             );
@@ -569,7 +566,7 @@ pub fn run(args: Result<Args, String>) -> Action {
     };
     let ctx = Ctx::load(args.value("lang"));
     if args.flag("version") {
-        say!("marches-rs {VERSION}");
+        say!("fm-rs {VERSION}");
         return Action::Exit(0);
     }
     if args.flag("help") || args.cmd.as_deref() == Some("help") {
@@ -594,11 +591,7 @@ pub fn run(args: Result<Args, String>) -> Action {
         Some("lang") => cmd_lang(&args, &ctx),
         Some("info") => cmd_info(&ctx),
         Some(other) => {
-            eprintln!(
-                "marches-rs: {}{}{other}\n",
-                ctx.lang.pick("commande inconnue", "unknown command"),
-                ctx.lang.colon()
-            );
+            eprintln!("fm-rs: {}{}{other}\n", ctx.lang.pick("commande inconnue", "unknown command"), ctx.lang.colon());
             eprint!("{}", help(ctx.lang));
             2
         }
@@ -677,8 +670,8 @@ mod tests {
         for cmd in
             ["quote", "list", "add", "rm", "search", "news", "waybar", "fetch", "chart", "desktop", "lang", "info"]
         {
-            assert!(help(Lang::Fr).contains(&format!("marches-rs {cmd}")), "aide fr : {cmd}");
-            assert!(help(Lang::En).contains(&format!("marches-rs {cmd}")), "aide en : {cmd}");
+            assert!(help(Lang::Fr).contains(&format!("fm-rs {cmd}")), "aide fr : {cmd}");
+            assert!(help(Lang::En).contains(&format!("fm-rs {cmd}")), "aide en : {cmd}");
         }
         // chaque option acceptée est documentée
         for flag in VALUE_FLAGS.iter().chain(BOOL_FLAGS) {

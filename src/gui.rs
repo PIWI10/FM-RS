@@ -1,5 +1,5 @@
 //! Le dashboard : une fenêtre tao + une webview wry (WebKitGTK). La page est
-//! embarquée dans le binaire et servie par le protocole `marches://`, qui
+//! embarquée dans le binaire et servie par le protocole `fm://`, qui
 //! porte aussi une petite API JSON traitée ici.
 
 use std::borrow::Cow;
@@ -29,7 +29,7 @@ enum Ev {
 }
 
 fn socket_path() -> PathBuf {
-    std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("marches-rs.sock")
+    std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("fm-rs.sock")
 }
 
 /// Lien d'article : dans l'application sœur ft-rs si elle est installée et
@@ -108,7 +108,7 @@ fn apply_nvidia_workaround() {
     }
 }
 
-/// Traite une requête `marches://app/api/…` (hors du fil de l'interface).
+/// Traite une requête `fm://app/api/…` (hors du fil de l'interface).
 fn api(ctx: &Ctx, path: &str, query: Option<&str>) -> Response<Cow<'static, [u8]>> {
     let param = |k: &str| query_param(query, k).filter(|v| !v.trim().is_empty());
     match path {
@@ -179,7 +179,7 @@ pub fn run(ctx: Ctx) {
 
     let lang = ctx.lang;
     let window = match WindowBuilder::new()
-        .with_title(lang.pick("Marchés", "Markets"))
+        .with_title("FM-RS")
         .with_decorations(false)
         .with_inner_size(LogicalSize::new(1440.0, 920.0))
         .with_min_inner_size(LogicalSize::new(720.0, 560.0))
@@ -188,7 +188,7 @@ pub fn run(ctx: Ctx) {
         Ok(w) => w,
         Err(e) => {
             eprintln!(
-                "marches-rs: {}{}{e}",
+                "fm-rs: {}{}{e}",
                 lang.pick("impossible d'ouvrir la fenêtre", "could not open the window"),
                 lang.colon()
             );
@@ -197,13 +197,13 @@ pub fn run(ctx: Ctx) {
         }
     };
 
-    let debug = std::env::var("MARCHES_DEBUG").as_deref() == Ok("1");
+    let debug = ["FM_RS_DEBUG", "MARCHES_DEBUG"].iter().any(|k| std::env::var(k).as_deref() == Ok("1"));
     // réglages lus par la page avant son premier rendu
     let boot = format!(
-        "window.__MARCHES__ = {};",
+        "window.__FM__ = {};",
         json!({ "lang": lang.code(), "version": cli::VERSION, "feeds": ctx.config.feeds.len() })
     );
-    // MARCHES_DEBUG=1 : les erreurs JavaScript de la page sont recopiées sur la sortie d'erreur
+    // FM_RS_DEBUG=1 : les erreurs JavaScript de la page sont recopiées sur la sortie d'erreur
     let boot = if debug {
         format!(
             "{boot}\nfor (const k of ['error', 'unhandledrejection']) window.addEventListener(k, e => {{ try {{ \
@@ -218,7 +218,7 @@ pub fn run(ctx: Ctx) {
         .with_devtools(debug)
         .with_background_color((14, 14, 17, 255))
         .with_initialization_script(&boot)
-        .with_asynchronous_custom_protocol("marches".into(), move |_id, req: Request<Vec<u8>>, responder| {
+        .with_asynchronous_custom_protocol("fm".into(), move |_id, req: Request<Vec<u8>>, responder| {
             let path = req.uri().path().to_string();
             if path == "/" || path == "/index.html" {
                 responder.respond(
@@ -236,7 +236,7 @@ pub fn run(ctx: Ctx) {
         })
         .with_ipc_handler(move |req: Request<String>| {
             // seule la page du dashboard parle à l'IPC
-            if !req.uri().to_string().starts_with("marches://") {
+            if !req.uri().to_string().starts_with("fm://") {
                 return;
             }
             let Ok(msg) = serde_json::from_str::<Value>(req.body()) else { return };
@@ -247,20 +247,20 @@ pub fn run(ctx: Ctx) {
                     }
                 }
                 Some("log") if debug => {
-                    eprintln!("marches-rs: page: {}", msg.get("m").and_then(Value::as_str).unwrap_or_default());
+                    eprintln!("fm-rs: page: {}", msg.get("m").and_then(Value::as_str).unwrap_or_default());
                 }
                 _ => {}
             }
         })
-        .with_url("marches://app/");
+        .with_url("fm://app/");
     let Some(vbox) = window.default_vbox() else {
-        eprintln!("marches-rs: GTK");
+        eprintln!("fm-rs: GTK");
         std::process::exit(1);
     };
     let webview = match webview.build_gtk(vbox) {
         Ok(w) => w,
         Err(e) => {
-            eprintln!("marches-rs: WebKitGTK{}{e}", lang.colon());
+            eprintln!("fm-rs: WebKitGTK{}{e}", lang.colon());
             let _ = std::fs::remove_file(&sock);
             std::process::exit(1);
         }

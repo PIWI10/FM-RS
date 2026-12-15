@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Markets</title>
+<title>FM-RS</title>
 <style>
 /* Glassy Spatial · variante B « Graphite CRM » adaptée à la Bourse.
    Scène graphite fixe (halos violet et bleu) → un seul panneau de verre → cartes semi-opaques sans backdrop-filter.
@@ -534,7 +534,7 @@ a:hover .nmeta .rd { opacity: 1; }
     <header class="phead">
       <div class="brand">
         <span class="mark" data-icon="pulse" data-size="19"></span>
-        <span class="brand-t"><b data-i18n="app">Markets</b><small data-i18n="tagline">Live market data</small></span>
+        <span class="brand-t"><b data-i18n="app">FM-RS</b><small data-i18n="tagline">Live market data</small></span>
       </div>
       <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
         <a class="tab" role="tab" id="tab-apercu" href="#apercu" data-nav="apercu" aria-controls="view-apercu" data-i18n="tabOverview">Overview</a>
@@ -593,13 +593,13 @@ a:hover .nmeta .rd { opacity: 1; }
   let gid = 0;
 
   /* ── Langue : choisie par le binaire (option, réglage ou langue du système) ── */
-  const CFG = window.__MARCHES__ || {};
+  const CFG = window.__FM__ || {};
   const LANG = CFG.lang === 'fr' ? 'fr' : 'en';
   const LOCALE = LANG === 'fr' ? 'fr-FR' : 'en-US';
   const pl = (n, one, many) => n > 1 ? many : one;
   const STR = {
     fr: {
-      app: 'Marchés', tagline: 'Bourse en direct',
+      app: 'FM-RS', tagline: 'Bourse en direct',
       tabOverview: 'Vue d’ensemble', tabTech: 'Tech', tabCrypto: 'Crypto & énergie', tabCommo: 'Matières premières', tabNews: 'Actualités',
       sessionStatus: 'Statut de la séance', refresh: 'Actualiser les cotations', refreshKey: 'Actualiser (R)', live: 'Direct', loading: 'Chargement…',
       sessionOf: d => 'Séance du ' + d, quotedAt: h => 'Cotation à ' + h, quotedOn: (d, h) => 'Cotation du ' + d + ', ' + h,
@@ -621,7 +621,7 @@ a:hover .nmeta .rd { opacity: 1; }
       and: ' et ', trade247: n => n > 1 ? ' cotent 24 h/24 en dollars' : ' cote 24 h/24 en dollars',
       inCur: c => ', en ' + (c === 'EUR' ? 'euros' : c === 'USD' ? 'dollars' : c), colon: ' : ',
       frontMonth: 'Contrats à terme les plus proches', spread: ' · écart Brent – WTI ',
-      emptyGroup: 'Aucune valeur dans ce groupe', emptyHint: 'Ajoute des valeurs avec le bouton « Liste suivie » ou la commande marches-rs add SYMBOLE.',
+      emptyGroup: 'Aucune valeur dans ce groupe', emptyHint: 'Ajoute des valeurs avec le bouton « Liste suivie » ou la commande fm-rs add SYMBOLE.',
       noNewsYet: 'Aucun article pour le moment', noNews: 'Aucun article pour l’instant', feedRetry: 'Le flux sera relu à la prochaine actualisation.',
       topStory: 'À la une', readArticle: 'Lire l’article',
       nArticles: n => `${n} ${pl(n, 'article', 'articles')}`, lastPub: a => ` · dernier publié ${a}`, clickOpens: ' · un clic ouvre l’article',
@@ -638,7 +638,7 @@ a:hover .nmeta .rd { opacity: 1; }
       groups: { indices: 'Indices', tech: 'Tech', crypto: 'Crypto', energy: 'Énergie', commodities: 'Matières premières', stocks: 'Actions', funds: 'Fonds et ETF', forex: 'Devises', bonds: 'Obligations' },
     },
     en: {
-      app: 'Markets', tagline: 'Live market data',
+      app: 'FM-RS', tagline: 'Live market data',
       tabOverview: 'Overview', tabTech: 'Tech', tabCrypto: 'Crypto & energy', tabCommo: 'Commodities', tabNews: 'News',
       sessionStatus: 'Session status', refresh: 'Refresh quotes', refreshKey: 'Refresh (R)', live: 'Live', loading: 'Loading…',
       sessionOf: d => 'Session of ' + d, quotedAt: h => 'Quoted at ' + h, quotedOn: (d, h) => 'Quoted ' + d + ', ' + h,
@@ -660,7 +660,7 @@ a:hover .nmeta .rd { opacity: 1; }
       and: ' and ', trade247: n => n > 1 ? ' trade around the clock in dollars' : ' trades around the clock in dollars',
       inCur: c => ', in ' + (c === 'EUR' ? 'euros' : c === 'USD' ? 'dollars' : c), colon: ': ',
       frontMonth: 'Front-month futures', spread: ' · Brent – WTI spread ',
-      emptyGroup: 'Nothing in this group', emptyHint: 'Add instruments with the Watchlist button or the marches-rs add SYMBOL command.',
+      emptyGroup: 'Nothing in this group', emptyHint: 'Add instruments with the Watchlist button or the fm-rs add SYMBOL command.',
       noNewsYet: 'No articles yet', noNews: 'No articles for now', feedRetry: 'The feed will be read again on the next refresh.',
       topStory: 'Top story', readArticle: 'Read the article',
       nArticles: n => `${n} ${pl(n, 'article', 'articles')}`, lastPub: a => ` · latest published ${a}`, clickOpens: ' · click to open the article',
@@ -813,8 +813,8 @@ a:hover .nmeta .rd { opacity: 1; }
 
   /* ── Stockage local (confort seulement) ── */
   const store = {
-    get: k => { try { return localStorage.getItem('marches:' + k); } catch { return null; } },
-    set: (k, v) => { try { localStorage.setItem('marches:' + k, v); } catch { /* indisponible */ } },
+    get: k => { try { return localStorage.getItem('fm:' + k); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem('fm:' + k, v); } catch { /* indisponible */ } },
   };
 
   /* ── Toast ── */

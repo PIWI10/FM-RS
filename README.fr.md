@@ -1,4 +1,4 @@
-<h1 align="center">marches-rs : le tableau de bord Bourse natif</h1>
+<h1 align="center">FM-RS (FinancialMarket-RS) : le tableau de bord Bourse natif</h1>
 
 <p align="center"><b>Les marchés dans une vraie application Linux, dans le terminal et dans la barre.</b></p>
 
@@ -6,7 +6,7 @@
 
 ![La vue d'ensemble : indice principal, valeurs suivies, cartes et carte de chaleur des valeurs tech](docs/screenshots/dashboard-fr.png)
 
-**marches-rs** est un tableau de bord des marchés qui tourne comme une vraie application Linux : un seul binaire Rust de 4 Mo qui ouvre une fenêtre WebKitGTK, répond en ligne de commande et alimente les barres de bureau. Il suit des indices, des actions, des cryptos, des matières premières, des devises et des taux, sans compte ni clé d'API.
+**FM-RS** (FinancialMarket-RS, anciennement marches-rs) est un tableau de bord des marchés qui tourne comme une vraie application Linux : un seul binaire Rust de 4 Mo qui ouvre une fenêtre WebKitGTK, répond en ligne de commande et alimente les barres de bureau. Il suit des indices, des actions, des cryptos, des matières premières, des devises et des taux, sans compte ni clé d'API.
 
 | Un onglet par groupe de la liste suivie | Chercher, ajouter et retirer sans quitter l'appli |
 |---|---|
@@ -26,7 +26,7 @@
 
 ## Installation
 
-marches-rs demande Linux avec **WebKitGTK 4.1** (et GTK 3, qui vient avec).
+FM-RS demande Linux avec **WebKitGTK 4.1** (et GTK 3, qui vient avec).
 
 | Distribution | Pour le lancer | Pour le compiler, ajouter |
 |---|---|---|
@@ -39,37 +39,39 @@ Choisis ensuite une des trois méthodes. Aucune ne demande les droits d'administ
 **Le binaire publié** (x86-64) :
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/PIWI10/marches-rs/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/PIWI10/FM-RS/main/install.sh | sh
 ```
 
 **Depuis les sources** (Rust 1.88 ou plus récent) :
 
 ```sh
-git clone https://github.com/PIWI10/marches-rs
-cd marches-rs
+git clone https://github.com/PIWI10/FM-RS
+cd FM-RS
 ./install.sh
 ```
 
 **Avec cargo** :
 
 ```sh
-cargo install --git https://github.com/PIWI10/marches-rs
-marches-rs desktop install    # lanceur et icône
+cargo install --git https://github.com/PIWI10/FM-RS
+fm-rs desktop install    # lanceur et icône
 ```
 
 `./install.sh --prefix DOSSIER` installe ailleurs, `./install.sh --uninstall` retire tout sauf tes réglages. Le script contrôle la somme SHA-256 de l'archive qu'il télécharge.
 
+**Si tu viens de marches-rs** (0.2 et avant) : le projet s'appelle FM-RS depuis la 0.3. Installe-le comme ci-dessus ; au premier lancement, `fm-rs` déplace `~/.config/marches-rs`, `~/.cache/marches-rs` et `~/.local/share/marches-rs` vers leurs noms `fm-rs`, `install.sh` remplace un binaire `marches-rs` installé par un lien vers `fm-rs`, et `fm-rs desktop install` remplace l'ancien lanceur. L'ancienne adresse du dépôt redirige ici.
+
 ## Utilisation
 
 ```sh
-marches-rs                     # ouvrir le dashboard (ou ramener sa fenêtre s'il tourne déjà)
-marches-rs quote               # la liste suivie dans le terminal
-marches-rs quote NVDA EUR=     # n'importe quels symboles, suivis ou non
-marches-rs news                # derniers titres
-marches-rs --help              # tout le reste
+fm-rs                     # ouvrir le dashboard (ou ramener sa fenêtre s'il tourne déjà)
+fm-rs quote               # la liste suivie dans le terminal
+fm-rs quote NVDA EUR=     # n'importe quels symboles, suivis ou non
+fm-rs news                # derniers titres
+fm-rs --help              # tout le reste
 ```
 
-![marches-rs quote dans un terminal : cours, variations et une mini-courbe par valeur](docs/screenshots/terminal.png)
+![fm-rs quote dans un terminal : cours, variations et une mini-courbe par valeur](docs/screenshots/terminal.png)
 
 `--json` donne du JSON au lieu du texte pour `quote`, `list`, `search` et `news`. Les couleurs disparaissent quand la sortie n'est pas un terminal, avec `--no-color`, ou si `NO_COLOR` est posée.
 
@@ -80,11 +82,11 @@ Dans le dashboard, touche `L` (ou le bouton liste en haut à droite) : cherche p
 La même chose depuis un terminal :
 
 ```sh
-marches-rs search lvmh                 # trouver le symbole
-marches-rs add MC-FR --label LVMH      # vérifié auprès de la source avant d'être enregistré
-marches-rs add NFLX --group tech
-marches-rs rm TSLA
-marches-rs list
+fm-rs search lvmh                 # trouver le symbole
+fm-rs add MC-FR --label LVMH      # vérifié auprès de la source avant d'être enregistré
+fm-rs add NFLX --group tech
+fm-rs rm TSLA
+fm-rs list
 ```
 
 Les symboles sont ceux de CNBC :
@@ -98,7 +100,7 @@ Les symboles sont ceux de CNBC :
 | Contrats à terme | `@GC.1` or, `@CL.1` WTI, `@LCO.1` Brent |
 | Devises, taux | `EUR=` `US10Y` |
 
-La liste est dans `~/.config/marches-rs/watchlist.json` et se modifie aussi à la main :
+La liste est dans `~/.config/fm-rs/watchlist.json` et se modifie aussi à la main :
 
 ```json
 [
@@ -115,11 +117,11 @@ La liste est dans `~/.config/marches-rs/watchlist.json` et se modifie aussi à l
 
 ```jsonc
 "custom/markets": {
-  "exec": "marches-rs waybar --rotate 10",
+  "exec": "fm-rs waybar --rotate 10",
   "return-type": "json",
   "interval": 10,
-  "on-click": "marches-rs",
-  "on-click-right": "marches-rs fetch --force > /dev/null"
+  "on-click": "fm-rs",
+  "on-click-right": "fm-rs fetch --force > /dev/null"
 }
 ```
 
@@ -128,25 +130,25 @@ La liste est dans `~/.config/marches-rs/watchlist.json` et se modifie aussi à l
 #custom-markets.down { color: #f87171; }
 ```
 
-- `marches-rs waybar` montre la première valeur de la liste suivie.
-- `marches-rs waybar NVDA BTC.CM=` montre ces valeurs de la liste suivie, côte à côte.
+- `fm-rs waybar` montre la première valeur de la liste suivie.
+- `fm-rs waybar NVDA BTC.CM=` montre ces valeurs de la liste suivie, côte à côte.
 - `--rotate 10` en montre une à la fois et passe à la suivante toutes les 10 secondes.
 
 L'infobulle liste toute la liste suivie. `class` vaut `up`, `down`, `flat` ou `offline` ; `percentage` ramène une variation de −5 % à +5 % sur 0–100. Le texte est échappé pour Pango : « S&P 500 » s'affiche correctement.
 
 ### Toute autre barre ou tout autre widget
 
-`marches-rs fetch` écrit un instantané JSON : chaque groupe avec ses cotations et une mini-courbe de 80 points de la dernière séance, les titres d'actualité et les avertissements. `marches-rs chart NVDA 6M` écrit un historique de cours. Les deux passent par le cache partagé : une barre peut donc interroger souvent, le réseau n'est sollicité que si le cache a plus de 30 secondes.
+`fm-rs fetch` écrit un instantané JSON : chaque groupe avec ses cotations et une mini-courbe de 80 points de la dernière séance, les titres d'actualité et les avertissements. `fm-rs chart NVDA 6M` écrit un historique de cours. Les deux passent par le cache partagé : une barre peut donc interroger souvent, le réseau n'est sollicité que si le cache a plus de 30 secondes.
 
 ```sh
-marches-rs fetch | jq -r '.groups[].items[] | "\(.label)\t\(.price)\t\(.changePct)%"'
+fm-rs fetch | jq -r '.groups[].items[] | "\(.label)\t\(.price)\t\(.changePct)%"'
 ```
 
 ## Réglages
 
-Tout est facultatif. `marches-rs info` affiche les fichiers utilisés.
+Tout est facultatif. `fm-rs info` affiche les fichiers utilisés.
 
-`~/.config/marches-rs/config.json` :
+`~/.config/fm-rs/config.json` :
 
 ```json
 {
@@ -158,14 +160,14 @@ Tout est facultatif. `marches-rs info` affiche les fichiers utilisés.
 }
 ```
 
-- `lang` : `auto` (langue du système), `fr` ou `en`. `marches-rs lang fr` l'écrit pour toi. Pour une seule commande, `--lang en` ou la variable `MARCHES_LANG` passent avant.
+- `lang` : `auto` (langue du système), `fr` ou `en`. `fm-rs lang fr` l'écrit pour toi. Pour une seule commande, `--lang en` ou la variable `FM_RS_LANG` passent avant.
 - `feeds` : flux RSS 2.0 ou Atom, en https seulement. Une liste vide retire l'onglet Actualités.
 
 | Fichier | Rôle |
 |---|---|
-| `~/.config/marches-rs/config.json` | langue, flux d'actualités |
-| `~/.config/marches-rs/watchlist.json` | valeurs suivies |
-| `~/.cache/marches-rs/` | cotations (30 s), mini-courbes (5 min), titres (10 min) |
+| `~/.config/fm-rs/config.json` | langue, flux d'actualités |
+| `~/.config/fm-rs/watchlist.json` | valeurs suivies |
+| `~/.cache/fm-rs/` | cotations (30 s), mini-courbes (5 min), titres (10 min) |
 
 ## Sources de données
 
@@ -186,13 +188,13 @@ src/config.rs       config.json et watchlist.json
 src/i18n.rs         choix de la langue, format des nombres et des cours
 src/term.rs         tableaux du terminal, mini-courbes, JSON Waybar
 src/desktop.rs      lanceur et icône
-src/gui.rs          fenêtre tao, webview wry, protocole marches://
+src/gui.rs          fenêtre tao, webview wry, protocole fm://
 src/dashboard.html  toute l'interface, embarquée dans le binaire
 ```
 
-- La page est embarquée par `include_str!` et servie par un protocole maison `marches://`. Elle appelle une petite API JSON traitée en Rust (`api/snapshot`, `api/chart`, `api/search`, `api/watchlist`, `api/watch`) ; les appels réseau ne tournent jamais sur le fil de l'interface.
+- La page est embarquée par `include_str!` et servie par un protocole maison `fm://`. Elle appelle une petite API JSON traitée en Rust (`api/snapshot`, `api/chart`, `api/search`, `api/watchlist`, `api/watch`) ; les appels réseau ne tournent jamais sur le fil de l'interface.
 - La page ne navigue jamais et construit son DOM avec des nœuds texte : rien de ce qui vient d'un flux ou d'une cotation n'est interprété comme du HTML. Les liens d'articles s'ouvrent dans le navigateur par défaut.
-- Un second lancement envoie `show` sur `$XDG_RUNTIME_DIR/marches-rs.sock` puis se termine : une seule fenêtre, quel que soit le nombre de lancements.
+- Un second lancement envoie `show` sur `$XDG_RUNTIME_DIR/fm-rs.sock` puis se termine : une seule fenêtre, quel que soit le nombre de lancements.
 - Peu de dépendances : `tao`, `wry`, `ureq`, `serde`, `serde_json`, `roxmltree`, `dirs`, `anyhow`.
 
 ## Développement
@@ -201,18 +203,18 @@ src/dashboard.html  toute l'interface, embarquée dans le binaire
 cargo test          # analyseurs sur des réponses enregistrées (tests/fixtures), sans réseau
 cargo clippy --all-targets -- -D warnings
 cargo fmt --check
-MARCHES_DEBUG=1 cargo run     # inspecteur web, erreurs de la page recopiées sur la sortie d'erreur
+FM_RS_DEBUG=1 cargo run     # inspecteur web, erreurs de la page recopiées sur la sortie d'erreur
 ```
 
 La CI lance ces commandes à chaque push, installe avec `install.sh` et valide le lanceur. Pousser un tag `vX.Y.Z` qui correspond à `Cargo.toml` construit l'archive de release et la publie ; voir [CHANGELOG.md](CHANGELOG.md).
 
 ## Dépannage
 
-- **« symbole inconnu »** : les symboles sont ceux de CNBC, pas ceux de Yahoo. `marches-rs search NOM` trouve le bon.
-- **La fenêtre reste vide** : avec NVIDIA sous Wayland, marches-rs pose déjà `__NV_DISABLE_EXPLICIT_SYNC=1` pour lui-même. Ailleurs, essayer `WEBKIT_DISABLE_DMABUF_RENDERER=1 marches-rs`.
+- **« symbole inconnu »** : les symboles sont ceux de CNBC, pas ceux de Yahoo. `fm-rs search NOM` trouve le bon.
+- **La fenêtre reste vide** : avec NVIDIA sous Wayland, FM-RS pose déjà `__NV_DISABLE_EXPLICIT_SYNC=1` pour lui-même. Ailleurs, essayer `WEBKIT_DISABLE_DMABUF_RENDERER=1 fm-rs`.
 - **`error while loading shared libraries: libwebkit2gtk-4.1.so.0`** : installer WebKitGTK 4.1 (tableau plus haut).
-- **Mauvaise langue** : `marches-rs lang fr` ou `marches-rs lang en`.
-- **Autre chose** : `marches-rs info` montre les fichiers utilisés ; `MARCHES_DEBUG=1 marches-rs` affiche les erreurs de la page.
+- **Mauvaise langue** : `fm-rs lang fr` ou `fm-rs lang en`.
+- **Autre chose** : `fm-rs info` montre les fichiers utilisés ; `FM_RS_DEBUG=1 fm-rs` affiche les erreurs de la page.
 
 ## Avertissement
 

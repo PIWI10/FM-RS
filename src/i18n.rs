@@ -1,6 +1,6 @@
 //! Langue de l'interface : français ou anglais.
 //!
-//! Ordre de priorité : option `--lang`, variable `MARCHES_LANG`, champ `lang`
+//! Ordre de priorité : option `--lang`, variable `FM_RS_LANG` (ou l'ancienne `MARCHES_LANG`), champ `lang`
 //! de config.json, puis la langue du système (`LC_ALL`, `LC_MESSAGES`, `LANG`).
 //! Tout ce qui n'est pas du français donne l'anglais.
 
@@ -50,7 +50,7 @@ impl Lang {
         if let Some(l) = cli.and_then(Lang::parse) {
             return l;
         }
-        if let Some(l) = env("MARCHES_LANG").as_deref().and_then(Lang::parse) {
+        if let Some(l) = env("FM_RS_LANG").or_else(|| env("MARCHES_LANG")).as_deref().and_then(Lang::parse) {
             return l;
         }
         if let Some(l) = Lang::parse(config) {
@@ -188,8 +188,13 @@ mod tests {
         assert_eq!(Lang::detect(None, "auto", &sys_fr), Lang::Fr);
         assert_eq!(Lang::detect(None, "en", &sys_fr), Lang::En);
         assert_eq!(Lang::detect(Some("fr"), "en", env_of(&[("LANG", "en_US.UTF-8")])), Lang::Fr);
-        let forced = env_of(&[("MARCHES_LANG", "fr"), ("LANG", "en_US.UTF-8")]);
+        let forced = env_of(&[("FM_RS_LANG", "fr"), ("LANG", "en_US.UTF-8")]);
         assert_eq!(Lang::detect(None, "en", &forced), Lang::Fr);
+        // l'ancienne variable de marches-rs marche encore, la nouvelle passe devant
+        let old = env_of(&[("MARCHES_LANG", "fr"), ("LANG", "en_US.UTF-8")]);
+        assert_eq!(Lang::detect(None, "en", &old), Lang::Fr);
+        let both = env_of(&[("FM_RS_LANG", "en"), ("MARCHES_LANG", "fr")]);
+        assert_eq!(Lang::detect(None, "", &both), Lang::En);
         // LC_ALL passe avant LANG ; rien du tout donne l'anglais
         assert_eq!(Lang::detect(None, "", env_of(&[("LC_ALL", "fr_BE"), ("LANG", "en_GB")])), Lang::Fr);
         assert_eq!(Lang::detect(None, "", env_of(&[("LC_ALL", ""), ("LANG", "fr_CA")])), Lang::Fr);

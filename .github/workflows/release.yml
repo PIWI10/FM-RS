@@ -13,7 +13,7 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
-  ASSET: marches-rs-x86_64-linux.tar.gz
+  ASSET: fm-rs-x86_64-linux.tar.gz
 
 jobs:
   release:
@@ -52,7 +52,7 @@ jobs:
       - name: Package
         run: |
           mkdir dist
-          cp target/release/marches-rs LICENSE README.md README.fr.md CHANGELOG.md install.sh dist/
+          cp target/release/fm-rs LICENSE README.md README.fr.md CHANGELOG.md install.sh dist/
           tar -C dist -czf "$ASSET" .
           sha256sum "$ASSET" > "$ASSET.sha256"
           ls -l "$ASSET" "$ASSET.sha256"
@@ -60,12 +60,12 @@ jobs:
       - name: Check that the archive installs
         run: |
           export XDG_DATA_HOME="$RUNNER_TEMP/data"
-          MARCHES_RS_URL="file://$PWD/$ASSET" sh ./install.sh --download --prefix "$RUNNER_TEMP/prefix"
-          "$RUNNER_TEMP/prefix/bin/marches-rs" --version
+          FM_RS_URL="file://$PWD/$ASSET" sh ./install.sh --download --prefix "$RUNNER_TEMP/prefix"
+          "$RUNNER_TEMP/prefix/bin/fm-rs" --version
 
       - uses: actions/upload-artifact@v7
         with:
-          name: marches-rs-x86_64-linux
+          name: fm-rs-x86_64-linux
           path: |
             ${{ env.ASSET }}
             ${{ env.ASSET }}.sha256
@@ -76,6 +76,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            --title "marches-rs ${GITHUB_REF_NAME#v}" \
+            --title "fm-rs ${GITHUB_REF_NAME#v}" \
             --generate-notes \
             "$ASSET" "$ASSET.sha256"

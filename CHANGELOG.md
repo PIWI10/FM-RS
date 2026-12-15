@@ -1,6 +1,21 @@
 # Changelog
 
-All notable changes to marches-rs. Versions follow [semantic versioning](https://semver.org/).
+All notable changes to FM-RS (FinancialMarket-RS), called marches-rs up to 0.2. Versions follow [semantic versioning](https://semver.org/).
+
+## 0.3.0 — 2026-12-15
+
+### Changed
+
+- The project is renamed **FM-RS** (FinancialMarket-RS). The repository is now `PIWI10/FM-RS` (the old address redirects), the binary and the crate `fm-rs`, the release archive `fm-rs-x86_64-linux.tar.gz`.
+- Settings, cache and webview data move from `marches-rs` to `fm-rs` folders (`~/.config`, `~/.cache`, `~/.local/share`) on the first start, when the new folder does not exist yet.
+- Environment variables are `FM_RS_LANG`, `FM_RS_DEBUG` and `FM_RS_URL`; the `MARCHES_*` names still work.
+- The launcher entry is `fm-rs.desktop`, named FM-RS; `desktop install` removes the `marches-rs.desktop` entry and its icon. The window title and the brand in the app read FM-RS.
+- `install.sh` turns an installed `marches-rs` binary into a link to `fm-rs`.
+
+### Compatibility
+
+- `watchlist.json`, `config.json` and the JSON printed by `fetch` are unchanged.
+- The page is now served as `fm://`: the chart range and sort order remembered by the dashboard start over once.
 
 ## 0.2.0 — 2026-12-09
 

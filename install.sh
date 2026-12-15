@@ -1,5 +1,5 @@
 #!/bin/sh
-# marches-rs installer. No root needed: everything goes under your home.
+# fm-rs installer. No root needed: everything goes under your home.
 #
 #   ./install.sh                 from a checkout: build with cargo, then install
 #   ./install.sh --download      install the latest released binary instead of building
@@ -7,14 +7,14 @@
 #   ./install.sh --uninstall     remove the binary, the launcher entry and the icon
 #
 # Without a checkout:
-#   curl -fsSL https://raw.githubusercontent.com/PIWI10/marches-rs/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/PIWI10/FM-RS/main/install.sh | sh
 #
-# Environment: PREFIX (same as --prefix), MARCHES_RS_URL (archive to download
+# Environment: PREFIX (same as --prefix), FM_RS_URL (archive to download
 # instead of the latest GitHub release; a mirror or a local file:// path).
 set -eu
 
-REPO=PIWI10/marches-rs
-ASSET=marches-rs-x86_64-linux.tar.gz
+REPO=PIWI10/FM-RS
+ASSET=fm-rs-x86_64-linux.tar.gz
 PREFIX=${PREFIX:-$HOME/.local}
 MODE=auto
 
@@ -29,7 +29,9 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-BIN=$PREFIX/bin/marches-rs
+BIN=$PREFIX/bin/fm-rs
+# Before 0.3 the program was called marches-rs: that name stays as a link to fm-rs.
+OLD_BIN=$PREFIX/bin/marches-rs
 say() { printf '%s\n' "$*"; }
 die() { printf 'install.sh: %s\n' "$*" >&2; exit 1; }
 
@@ -38,10 +40,11 @@ if [ "$MODE" = uninstall ]; then
     "$BIN" desktop uninstall || true
     rm -f "$BIN"
     say "Removed $BIN"
+    if [ -L "$OLD_BIN" ]; then rm -f "$OLD_BIN"; fi
   else
     say "Nothing to remove at $BIN"
   fi
-  say "Settings and cache are kept: ~/.config/marches-rs and ~/.cache/marches-rs"
+  say "Settings and cache are kept: ~/.config/fm-rs and ~/.cache/fm-rs"
   exit 0
 fi
 
@@ -76,7 +79,7 @@ packages() { # $1 = run | build
 # A checkout is recognised by its own Cargo.toml: piped through sh, the script
 # must not build whatever project happens to be in the current directory.
 here=$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd || pwd)
-in_checkout() { [ -f "$here/Cargo.toml" ] && grep -q '^name = "marches-rs"' "$here/Cargo.toml"; }
+in_checkout() { [ -f "$here/Cargo.toml" ] && grep -q '^name = "fm-rs"' "$here/Cargo.toml"; }
 if [ "$MODE" = auto ]; then
   if in_checkout && command -v cargo >/dev/null 2>&1; then MODE=build; else MODE=download; fi
 fi
@@ -85,18 +88,18 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT INT TERM
 
 if [ "$MODE" = build ]; then
-  in_checkout || die "install.sh is not inside a marches-rs checkout: use --download"
+  in_checkout || die "install.sh is not inside a fm-rs checkout: use --download"
   if ! have_webkit; then
     say "WebKitGTK 4.1 development files are missing. Install them first:"
     say "  $(packages build)"
     exit 1
   fi
-  say "Building marches-rs (release)…"
+  say "Building fm-rs (release)…"
   (cd "$here" && cargo build --release --locked)
-  built=$here/target/release/marches-rs
+  built=$here/target/release/fm-rs
 else
   [ "$(uname -s)" = Linux ] || die "the released binary is for Linux; build from source on other systems"
-  url=${MARCHES_RS_URL:-}
+  url=${FM_RS_URL:-${MARCHES_RS_URL:-}}
   if [ -z "$url" ]; then
     case "$(uname -m)" in
       x86_64|amd64) url=https://github.com/$REPO/releases/latest/download/$ASSET ;;
@@ -117,8 +120,8 @@ else
     say "Checksum verified"
   fi
   tar -xzf "$tmp/$ASSET" -C "$tmp"
-  built=$tmp/marches-rs
-  [ -f "$built" ] || die "the archive does not contain marches-rs"
+  built=$tmp/fm-rs
+  [ -f "$built" ] || die "the archive does not contain fm-rs"
 fi
 
 mkdir -p "$PREFIX/bin"
@@ -127,13 +130,17 @@ cp "$built" "$BIN.new"
 chmod 755 "$BIN.new"
 mv -f "$BIN.new" "$BIN"
 say "Installed $BIN"
+if [ -e "$OLD_BIN" ] || [ -L "$OLD_BIN" ]; then
+  ln -sfn fm-rs "$OLD_BIN"
+  say "marches-rs is now called fm-rs: $OLD_BIN points to it"
+fi
 
 # The binary is linked against WebKitGTK: without it, it cannot even print its version.
 if "$BIN" --version >/dev/null 2>&1; then
   "$BIN" desktop install
 else
   say ""
-  say "marches-rs cannot start: WebKitGTK 4.1 is probably missing. Install it:"
+  say "fm-rs cannot start: WebKitGTK 4.1 is probably missing. Install it:"
   say "  $(packages run)"
   say "then create the launcher entry with: $BIN desktop install"
   exit 1
@@ -143,4 +150,4 @@ case ":$PATH:" in
   *) say ""; say "$PREFIX/bin is not in your PATH. Add it, or run $BIN directly." ;;
 esac
 say ""
-say "Done. Open the dashboard with: marches-rs    (marches-rs --help for the rest)"
+say "Done. Open the dashboard with: fm-rs    (fm-rs --help for the rest)"

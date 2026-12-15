@@ -63,13 +63,13 @@ jobs:
 
       - name: Smoke test
         run: |
-          bin="$RUNNER_TEMP/prefix/bin/marches-rs"
+          bin="$RUNNER_TEMP/prefix/bin/fm-rs"
           "$bin" --version
           "$bin" --help
           "$bin" --lang fr list
           test "$("$bin" list --json | python3 -c 'import json, sys; print(len(json.load(sys.stdin)))')" -eq 19
-          desktop-file-validate "$XDG_DATA_HOME/applications/marches-rs.desktop"
-          test -f "$XDG_DATA_HOME/icons/hicolor/scalable/apps/marches-rs.svg"
+          desktop-file-validate "$XDG_DATA_HOME/applications/fm-rs.desktop"
+          test -f "$XDG_DATA_HOME/icons/hicolor/scalable/apps/fm-rs.svg"
           sh ./install.sh --prefix "$RUNNER_TEMP/prefix" --uninstall
           test ! -e "$bin"
-          test ! -e "$XDG_DATA_HOME/applications/marches-rs.desktop"
+          test ! -e "$XDG_DATA_HOME/applications/fm-rs.desktop"
