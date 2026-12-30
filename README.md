@@ -103,6 +103,7 @@ fm-rs                     # open the dashboard (or raise its window if it is alr
 fm-rs quote               # the watchlist in the terminal
 fm-rs quote NVDA EUR=     # any symbols, followed or not
 fm-rs news                # latest headlines
+fm-rs crowd NVDA BTC.CM=  # mood of public posts, optional (see Data sources)
 fm-rs --help              # everything else
 ```
 
@@ -210,8 +211,11 @@ Everything is optional. `fm-rs info` prints the files in use.
 |---|---|
 | Quotes, price history, symbol search | CNBC's public web endpoints, the ones its own site calls |
 | Headlines | the feeds in `config.json` |
+| Crowd mood (`fm-rs crowd`, optional) | [AssetFeed](https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=FM-RS) Sentiment Index, with your own key |
 
-No key and no account are involved. The CNBC endpoints are not a documented API: they can change without notice, which is why every response goes through a parser tested on recorded samples, and why the last known quote is kept when a refresh fails. Yahoo Finance and Stooq were tried first; neither answered a plain HTTP client (429 and 404 at the time).
+Apart from the optional `crowd` command, no key and no account are involved. The CNBC endpoints are not a documented API: they can change without notice, which is why every response goes through a parser tested on recorded samples, and why the last known quote is kept when a refresh fails. Yahoo Finance and Stooq were tried first; neither answered a plain HTTP client (429 and 404 at the time).
+
+`fm-rs crowd` reads `ASSETFEED_API_KEY` from the environment and sends nothing without it. For each symbol it prints a 0-100 value, its zone, the date and the last 7 days as a small curve; the latest day can be a day or two old. It covers US stocks and ETFs, coins (`BTC.CM=`) and currencies (`EUR=`), not indices, futures or foreign listings. It is not a buy or sell signal. On the free AssetFeed plan, history covers 7 days.
 
 ## How it works
 
@@ -219,6 +223,7 @@ No key and no account are involved. The CNBC endpoints are not a documented API:
 src/main.rs         entry point: a command, or the window
 src/cli.rs          arguments and commands
 src/data.rs         HTTP client, parsers (quotes, history, search, RSS/Atom), disk cache
+src/crowd.rs        optional crowd mood for `fm-rs crowd`
 src/config.rs       config.json and watchlist.json
 src/i18n.rs         language choice, number and price formatting
 src/term.rs         terminal tables, sparklines, Waybar JSON

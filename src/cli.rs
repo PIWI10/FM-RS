@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use crate::config::{self, Instrument};
+use crate::crowd::{self, Failure};
 use crate::data::{self, Ctx, Group, Quote};
 use crate::i18n::{self, Lang};
 use crate::{desktop, term};
@@ -76,6 +77,7 @@ UTILISATION
   fm-rs                          ouvrir le dashboard (ou ramener sa fenêtre)
   fm-rs quote [SYMBOLE…]         cotations dans le terminal (liste suivie par défaut)
   fm-rs news                     derniers titres des flux d'actualités
+  fm-rs crowd SYMBOLE…           humeur des messages publics (clé ASSETFEED_API_KEY)
 
 LISTE SUIVIE
   fm-rs list                     afficher la liste suivie
@@ -97,7 +99,7 @@ INSTALLATION
   fm-rs info                     fichiers et réglages utilisés
 
 OPTIONS
-  --json        sortie JSON (quote, list, search, news)
+  --json        sortie JSON (quote, list, search, news, crowd)
   --force       ignorer le cache de 30 s
   --no-color    pas de couleurs (la variable NO_COLOR est aussi respectée)
   --no-check    add : ne pas vérifier le symbole (hors ligne)
@@ -112,6 +114,7 @@ USAGE
   fm-rs                          open the dashboard (or raise its window)
   fm-rs quote [SYMBOL…]          quotes in the terminal (watchlist by default)
   fm-rs news                     latest headlines from the news feeds
+  fm-rs crowd SYMBOL…            mood of public posts (needs ASSETFEED_API_KEY)
 
 WATCHLIST
   fm-rs list                     show the watchlist
@@ -133,7 +136,7 @@ SETUP
   fm-rs info                     files and settings in use
 
 OPTIONS
-  --json        JSON output (quote, list, search, news)
+  --json        JSON output (quote, list, search, news, crowd)
   --force       skip the 30 s cache
   --no-color    no colours (the NO_COLOR variable is honoured too)
   --no-check    add: do not check the symbol (offline)
@@ -437,6 +440,40 @@ fn cmd_news(args: &Args, ctx: &Ctx) -> i32 {
     if snap.news.is_empty() { 1 } else { 0 }
 }
 
+fn cmd_crowd(args: &Args, ctx: &Ctx) -> i32 {
+    let lang = ctx.lang;
+    if args.pos.is_empty() {
+        return usage(lang, "crowd SYMBOL…");
+    }
+    let key = std::env::var("ASSETFEED_API_KEY").unwrap_or_default();
+    let key = key.trim();
+    if key.is_empty() {
+        return fail(
+            lang.pick("définir ASSETFEED_API_KEY pour utiliser « crowd »", "set ASSETFEED_API_KEY to use `crowd`"),
+        );
+    }
+    let mut readings = Vec::new();
+    let mut code = 0;
+    for symbol in &args.pos {
+        match crowd::fetch(crowd::API_URL, key, symbol) {
+            Ok(r) => readings.push(r),
+            Err(Failure::NoData) => {
+                eprintln!("fm-rs: {}{}{symbol}", lang.pick("pas de données d'humeur", "no crowd data"), lang.colon())
+            }
+            Err(Failure::Stop(message)) => {
+                code = fail(message);
+                break;
+            }
+        }
+    }
+    if args.flag("json") {
+        print_json(&readings);
+    } else {
+        emit(&crowd::table(&readings, lang));
+    }
+    if readings.is_empty() { 1 } else { code }
+}
+
 fn cmd_waybar(args: &Args, ctx: &Ctx) -> i32 {
     let snap = data::snapshot(false, ctx);
     let all: Vec<&Quote> = snap.groups.iter().flat_map(|g| g.items.iter()).collect();
@@ -586,6 +623,7 @@ pub fn run(args: Result<Args, String>) -> Action {
         Some("rm" | "remove") => cmd_rm(&args, &ctx),
         Some("search") => cmd_search(&args, &ctx),
         Some("news") => cmd_news(&args, &ctx),
+        Some("crowd") => cmd_crowd(&args, &ctx),
         Some("waybar") => cmd_waybar(&args, &ctx),
         Some("desktop") => cmd_desktop(&args, &ctx),
         Some("lang") => cmd_lang(&args, &ctx),
@@ -667,9 +705,10 @@ mod tests {
 
     #[test]
     fn aide_dans_les_deux_langues() {
-        for cmd in
-            ["quote", "list", "add", "rm", "search", "news", "waybar", "fetch", "chart", "desktop", "lang", "info"]
-        {
+        for cmd in [
+            "quote", "list", "add", "rm", "search", "news", "crowd", "waybar", "fetch", "chart", "desktop", "lang",
+            "info",
+        ] {
             assert!(help(Lang::Fr).contains(&format!("fm-rs {cmd}")), "aide fr : {cmd}");
             assert!(help(Lang::En).contains(&format!("fm-rs {cmd}")), "aide en : {cmd}");
         }

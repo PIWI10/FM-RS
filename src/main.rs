@@ -10,6 +10,7 @@
 
 mod cli;
 mod config;
+mod crowd;
 mod data;
 mod desktop;
 mod gui;

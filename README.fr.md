@@ -68,6 +68,7 @@ fm-rs                     # ouvrir le dashboard (ou ramener sa fenêtre s'il tou
 fm-rs quote               # la liste suivie dans le terminal
 fm-rs quote NVDA EUR=     # n'importe quels symboles, suivis ou non
 fm-rs news                # derniers titres
+fm-rs crowd NVDA BTC.CM=  # humeur des messages publics, facultatif (voir Sources)
 fm-rs --help              # tout le reste
 ```
 
@@ -175,8 +176,11 @@ Tout est facultatif. `fm-rs info` affiche les fichiers utilisés.
 |---|---|
 | Cotations, historiques, recherche de symbole | les points d'accès web publics de CNBC, ceux que son propre site appelle |
 | Titres d'actualité | les flux de `config.json` |
+| Humeur de la foule (`fm-rs crowd`, facultatif) | [AssetFeed](https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=FM-RS) Sentiment Index, avec votre clé |
 
-Ni clé ni compte. Les points d'accès de CNBC ne sont pas une API documentée : ils peuvent changer sans préavis. C'est pour cela que chaque réponse passe par un analyseur testé sur des réponses enregistrées, et que la dernière cotation connue est gardée quand un rafraîchissement échoue. Yahoo Finance et Stooq ont été essayés d'abord ; aucun des deux ne répondait à un simple client HTTP (429 et 404 à l'époque).
+À part la commande facultative `crowd`, ni clé ni compte. Les points d'accès de CNBC ne sont pas une API documentée : ils peuvent changer sans préavis. C'est pour cela que chaque réponse passe par un analyseur testé sur des réponses enregistrées, et que la dernière cotation connue est gardée quand un rafraîchissement échoue. Yahoo Finance et Stooq ont été essayés d'abord ; aucun des deux ne répondait à un simple client HTTP (429 et 404 à l'époque).
+
+`fm-rs crowd` lit `ASSETFEED_API_KEY` dans l'environnement et n'envoie rien sans elle. Pour chaque symbole : une valeur de 0 à 100, sa zone, la date et les 7 derniers jours en petite courbe ; le dernier jour peut avoir un ou deux jours de retard. Actions et ETF américains, cryptos (`BTC.CM=`) et devises (`EUR=`) ; ni indices, ni contrats à terme, ni places étrangères. Ce n'est pas un signal d'achat ou de vente.
 
 ## Fonctionnement
 
